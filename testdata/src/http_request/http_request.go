@@ -5,6 +5,12 @@ import (
 	"net/http"
 )
 
+var req, _ = http.NewRequest(http.MethodGet, "https://example.com", nil) // want `net/http\.NewRequest must not be called. use net/http\.NewRequestWithContext`
+
+var makeRequest = func() {
+	_, _ = http.NewRequest(http.MethodGet, "https://example.com", nil) // want `net/http\.NewRequest must not be called. use net/http\.NewRequestWithContext`
+}
+
 var newRequestPkg = http.NewRequest
 
 func _() {

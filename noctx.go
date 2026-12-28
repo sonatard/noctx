@@ -91,7 +91,14 @@ func Run(pass *analysis.Pass) (interface{}, error) {
 		panic(fmt.Sprintf("%T is not *buildssa.SSA", pass.ResultOf[buildssa.Analyzer]))
 	}
 
-	for _, sf := range ssa.SrcFuncs {
+	// SrcFuncs covers function declarations and their literals. Package-level
+	// initializers and their literals live under the synthetic init function.
+	funcs := append(slices.Clip(ssa.SrcFuncs), ssa.Pkg.Func("init"))
+	for i := len(ssa.SrcFuncs); i < len(funcs); i++ {
+		funcs = append(funcs, funcs[i].AnonFuncs...)
+	}
+
+	for _, sf := range funcs {
 		for _, b := range sf.Blocks {
 			for _, instr := range b.Instrs {
 				for _, ngFunc := range ngFuncs {
